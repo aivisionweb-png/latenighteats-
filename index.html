@@ -1,472 +1,80 @@
 <!doctype html>
-<html lang="en"><head>
+<html lang="en">
+<head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#080806"><title>CHAPRI RUN — VIMAL STREET CHAOS</title>
+<meta name="theme-color" content="#090d14"><title>GULLY GANG — SOCIETY SHOWDOWN</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080806;color:#fff;font-family:Inter,Arial,sans-serif}
-#game{position:fixed;inset:0}canvas{display:block}
-.hud{position:fixed;z-index:5;top:0;left:0;right:0;padding:17px 22px;display:flex;justify-content:space-between;pointer-events:none;background:linear-gradient(#050504d9,transparent)}
-.logo{font:36px Impact,Arial Black,sans-serif;color:#ffd32f;text-shadow:3px 3px #6f3510;letter-spacing:1px}.logo span{color:#fff}
-.stats{display:flex;gap:18px;text-align:right}.stat label{display:block;color:#aaa;font-size:8px;letter-spacing:2px;font-weight:900}.stat b{font-size:20px}.cash{color:#ffd32f!important}
-.screen{position:fixed;z-index:10;inset:0;display:grid;place-items:center;background:radial-gradient(circle,#191a12dd,#030302ee);backdrop-filter:blur(5px)}.hide{display:none!important}
-.card{width:min(500px,92vw);text-align:center;padding:34px 28px;border:1px solid #5d572c;border-radius:23px;background:#11120fe8;box-shadow:0 30px 100px #000}.eyebrow{font-size:9px;letter-spacing:4px;color:#ffd32f;font-weight:900}
-.title{font:clamp(66px,15vw,110px)/.82 Impact,Arial Black,sans-serif;color:#ffd32f;margin:15px 0 12px;text-shadow:6px 6px #71390d}.title span{color:#fff}
-.card p{color:#aaa;line-height:1.6;font-size:13px;margin:0 0 20px}.start{width:100%;padding:16px;background:#ffd32f;color:#111;border:0;border-radius:10px;font-weight:1000;letter-spacing:1px;font-size:14px;box-shadow:0 5px 0 #916a0d;cursor:pointer}.start:active{transform:translateY(3px);box-shadow:0 2px 0 #916a0d}
-.hint{margin-top:14px;color:#777;font-size:10px}.touch{position:fixed;z-index:8;bottom:24px;left:0;right:0;display:flex;justify-content:space-between;padding:0 24px;pointer-events:none}.touch button{pointer-events:auto;width:74px;height:55px;border-radius:14px;border:1px solid #fff2;background:#111c;color:#ffd32f;font-size:26px}.tag{position:fixed;z-index:4;bottom:17px;left:50%;transform:translateX(-50%);font-size:8px;letter-spacing:3px;color:#ffffff66;white-space:nowrap;pointer-events:none}
-.loading{position:fixed;z-index:20;inset:0;display:grid;place-items:center;background:#090a07}.loading b{font:38px Impact;color:#ffd32f;letter-spacing:2px}.loading small{display:block;text-align:center;margin-top:8px;color:#777;font:10px Arial;letter-spacing:2px}
-@media(min-width:700px){.touch{display:none}}@media(max-width:620px){.hud{padding:12px}.logo{font-size:28px}.stats{gap:8px}.stat b{font-size:15px}.stat label{font-size:7px}}
-
-.challenge-banner{display:none;margin:14px auto 18px;padding:13px 15px;max-width:390px;border:1px solid #9c7624;border-radius:12px;background:linear-gradient(135deg,#2a210d,#17140c);color:#ffe18a;font-weight:800;line-height:1.5}.challenge-banner.show{display:block}.share-btn{display:block;width:100%;margin:12px 0 0;padding:15px 18px;border:1px solid #ffd32f;border-radius:10px;background:linear-gradient(135deg,#ffe36c,#ffbd20);color:#171006;font-weight:1000;letter-spacing:.5px;cursor:pointer;box-shadow:0 8px 25px #ffca2633}.share-btn:active{transform:translateY(1px)}.share-note{font-size:10px;color:#aaa;margin-top:10px;line-height:1.5}
-
-/* SOCIETY SHOWDOWN multiplayer */
-.ss-launch{display:block;width:100%;margin-top:12px;padding:14px;border:1px solid #b9f23b;border-radius:10px;background:#151b10;color:#d5ff6a;font-weight:1000;letter-spacing:1px;cursor:pointer}
-.ss-screen{position:fixed;z-index:15;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#26321b,#070907 72%);backdrop-filter:blur(10px);padding:16px}
-.ss-card{width:min(500px,94vw);padding:26px;border:1px solid #52632b;border-radius:22px;background:linear-gradient(145deg,#171d13f5,#0b0e0bf5);box-shadow:0 25px 90px #000b;text-align:center}
-.ss-kicker{color:#b9f23b;font-size:9px;font-weight:1000;letter-spacing:4px}
-.ss-heading{font:clamp(42px,10vw,68px)/.9 Impact,Arial Black,sans-serif;color:#eaffbd;margin:12px 0}
-.ss-copy{font-size:12px;color:#a7b09b;line-height:1.6;margin:12px 0 18px}
-.ss-input{width:100%;padding:14px 15px;margin:6px 0;border:1px solid #38452c;border-radius:10px;background:#080b08;color:#fff;font-size:15px;outline:none}
-.ss-input:focus{border-color:#b9f23b}
-.ss-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
-.ss-btn{padding:14px 10px;border:0;border-radius:10px;background:#b9f23b;color:#10150b;font-weight:1000;cursor:pointer}
-.ss-btn.alt{background:#252d20;color:#e6f4d5;border:1px solid #536044}
-.ss-btn:disabled{opacity:.4;cursor:not-allowed}
-.ss-code{font:900 38px/1.2 ui-monospace,monospace;letter-spacing:8px;color:#d5ff6a;padding:12px;border:1px dashed #6a843d;border-radius:12px;margin:14px 0}
-.ss-roster{display:grid;gap:7px;margin:12px 0;text-align:left}
-.ss-player{display:flex;justify-content:space-between;padding:10px 12px;border-radius:8px;background:#ffffff0a;color:#e9efdf;font-size:12px}
-.ss-status{min-height:18px;color:#c3d0b5;font-size:11px;margin:8px 0}
-#ssHud{position:fixed;z-index:7;top:86px;right:12px;width:min(220px,43vw);padding:10px;border:1px solid #b9f23b55;border-radius:12px;background:#090d09d9;backdrop-filter:blur(8px);pointer-events:none;display:none}
-#ssHud strong{display:block;color:#d5ff6a;font-size:9px;letter-spacing:2px;margin-bottom:7px}
-#ssScores{display:grid;gap:4px}
-.ss-scoreline{display:flex;justify-content:space-between;color:#e9efdf;font-size:10px}
-@media(max-width:620px){.ss-card{padding:20px}.ss-actions{grid-template-columns:1fr}#ssHud{top:76px;width:155px}}
-</style></head><body>
-<div class="loading" id="loading"><div><b>CHAPRI RUN</b><small>LOADING THE STREET...</small></div></div>
-<div id="game"></div>
-<div class="hud"><div class="logo">CHAPRI <span>RUN</span></div><div class="stats">
-<div class="stat"><label>SCORE</label><b id="score">00000</b></div>
-<div class="stat"><label>VIMAL</label><b class="cash" id="coins">0</b></div>
-<div class="stat"><label>BEST</label><b id="best">00000</b></div>
-<div class="stat"><label>SPEED</label><b class="cash" id="speed">1.0x</b></div></div></div>
-<div class="screen" id="menu"><div class="card"><div class="eyebrow">3D INDIAN STREET CHAOS</div><div class="title">CHAPRI <span>RUN</span></div><p>Autos. Dogs. Potholes. Cricket balls. Grab <b style="color:#ffd32f">VIMAL</b> packets and survive the street.</p><div class="challenge-banner" id="challengeBanner"></div><button class="start" id="start">START THE RUN →</button><div class="hint">A / D or ← / → to change lanes · tap left/right on mobile</div><button class="ss-launch" id="ssOpen">⚡ PLAY WITH SOCIETY FRIENDS</button></div></div>
-<div class="ss-screen hide" id="ssSetup"><div class="ss-card"><div class="ss-kicker">PRIVATE MULTIPLAYER PARTY</div><div class="ss-heading">SOCIETY<br>SHOWDOWN</div><p class="ss-copy">Create a room, share the code with your friends, then race for the top spot. Everyone can join from their phone.</p><input class="ss-input" id="ssName" maxlength="16" placeholder="Your nickname" value="Player"><div class="ss-actions"><button class="ss-btn" id="ssCreate">CREATE ROOM</button><button class="ss-btn alt" id="ssJoin">JOIN ROOM</button></div><input class="ss-input" id="ssCodeInput" maxlength="6" placeholder="ENTER 6-CHAR ROOM CODE" style="text-transform:uppercase;letter-spacing:4px;text-align:center;margin-top:12px"><div class="ss-status" id="ssSetupStatus">Online rooms use peer-to-peer connection. Keep this page open.</div><button class="ss-btn alt" id="ssBack" style="width:100%;margin-top:8px">BACK TO GAME</button></div></div>
-<div class="ss-screen hide" id="ssLobby"><div class="ss-card"><div class="ss-kicker">YOUR PRIVATE ARENA</div><div class="ss-heading" style="font-size:54px">ROOM READY</div><p class="ss-copy">Send this code to your society group. Friends join using the same code.</p><div class="ss-code" id="ssRoomCode">------</div><button class="ss-btn alt" id="ssCopy" style="width:100%">COPY ROOM CODE</button><div class="ss-roster" id="ssRoster"></div><div class="ss-status" id="ssLobbyStatus">Waiting for your friends...</div><button class="ss-btn" id="ssStart" style="width:100%">START SHOWDOWN</button><button class="ss-btn alt" id="ssLeave" style="width:100%;margin-top:8px">LEAVE ROOM</button></div></div>
-<div id="ssHud"><strong>SOCIETY LEADERBOARD</strong><div id="ssScores"></div></div>
-<div class="screen hide" id="gameover"><div class="card"><div class="eyebrow">TRAFFIC POLICE REPORT</div><div class="title" id="overTitle">COOKED.</div><p id="overText"></p><button class="share-btn" id="shareRun">⚡ SHARE YOUR STREET LEGEND CARD</button><div class="share-note">Send your score to a friend. They open your challenge link and try to beat it.</div><button class="start" id="again">RUN IT BACK ↗</button><div class="hint">Best score is saved on this device.</div></div></div>
-<div class="touch"><button id="left">←</button><button id="right">→</button></div><div class="tag">NO BRAKES · NO SHAME · VIMAL IS MONEY</div>
-
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.161/build/three.module.js"}}</script>
-<script type="module">
-import * as THREE from 'three';
-
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x9a6142);
-scene.fog=new THREE.Fog(0x9a6142,28,125);
-const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,180);
-camera.position.set(0,4.8,10.5);
-const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
-document.getElementById('game').appendChild(renderer.domElement);
-
-scene.add(new THREE.HemisphereLight(0xffe0bd,0x242629,2.1));
-const sun=new THREE.DirectionalLight(0xffd7a3,3.7);sun.position.set(-28,38,22);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
-
-const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-const road=mat(0x343633,1), dirt=mat(0x57412c,1), yellow=mat(0xffd32f,.4), red=mat(0xd92e36,.65), green=mat(0x168451,.7), black=mat(0x111212,.8), skin=mat(0xb87350,.9);
-
-function cube(w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;scene.add(o);return o}
-cube(15,.25,190,road,0,-.15,-58);cube(18,.5,190,dirt,-16,-.05,-58);cube(18,.5,190,dirt,16,-.05,-58);
-const laneX=[-2.7,0,2.7];
-for(const x of [-1.35,1.35])for(let i=0;i<38;i++){const l=cube(.09,.025,2.6,yellow,x,.02,-i*5-3);l.userData.loop=true}
-
-function building(x,z,h,w,c){
- const b=cube(w,h,8,mat(c,1),x,h/2,z);
- for(let yy=2;yy<h-1;yy+=2.25)for(let xx=-w/2+1;xx<w/2-.5;xx+=1.9){
-  const win=cube(.55,.68,.06,mat(0xffc75d,.4),x+xx,yy,z-4.03);win.userData.decor=true;
- }
- return b;
-}
-for(let i=0;i<25;i++){let z=-i*8-12;building(-11-Math.random()*4,z,5+Math.random()*9,5+Math.random()*4,0x594032+Math.floor(Math.random()*0x222222));building(11+Math.random()*4,z-3,5+Math.random()*9,5+Math.random()*4,0x463a31+Math.floor(Math.random()*0x222222));}
-function sign(x,z,text,rot=0){
- const cv=document.createElement('canvas');cv.width=512;cv.height=128;const c=cv.getContext('2d');c.fillStyle='#171713';c.fillRect(0,0,512,128);c.fillStyle='#ffd32f';c.font='bold 58px Arial';c.textAlign='center';c.fillText(text,256,82);
- const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true}));sp.position.set(x,4.2,z);sp.scale.set(5.5,1.38,1);sp.rotation.y=rot;scene.add(sp);
-}
-sign(-7,-18,'PAN MASALA');sign(7,-34,'CHAI • COLD DRINK');sign(-7,-57,'VIMAL KING');function streetProps(){
- const poleMat=mat(0x272522,.8),wireMat=mat(0x151515,.7);
- for(const side of [-1,1]) for(let i=0;i<12;i++){
-  const z=-i*15-5,x=side*8.2;
-  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.08,.11,6.5,8),poleMat);pole.position.set(x,3.25,z);pole.castShadow=true;scene.add(pole);
-  const lamp=new THREE.Mesh(new THREE.BoxGeometry(1.2,.08,.08),poleMat);lamp.position.set(x-side*.55,6.1,z);scene.add(lamp);
- }
- const awningMat=mat(0xd93b32,.65);
- for(const side of [-1,1])for(let i=0;i<10;i++){
-  const z=-i*18-9,x=side*7.2;
-  const stall=new THREE.Mesh(new THREE.BoxGeometry(3.2,2.1,3.5),mat(side<0?0x9b542e:0x405b45,1));stall.position.set(x,1.05,z);stall.castShadow=true;scene.add(stall);
-  const awn=new THREE.Mesh(new THREE.BoxGeometry(3.5,.35,3.8),awningMat);awn.position.set(x,2.25,z);scene.add(awn);
- }
-}
-streetProps();
-
-function mesh(g,geo,material,p){const o=new THREE.Mesh(geo,material);o.position.set(...p);o.castShadow=true;o.receiveShadow=true;g.add(o);return o}
-function capsule(g,rad,len,material,p){return mesh(g,new THREE.CapsuleGeometry(rad,len,6,10),material,p)}
-const shirtMat=mat(0xf02f59,.72),jeanMat=mat(0x17243d,.8),shoeMat=mat(0x101010,.75),hairMat=mat(0x18120f,.9),goldMat=mat(0xffd43b,.35,0.25),whiteMat=mat(0xf3f0e8,.75),lensMat=new THREE.MeshStandardMaterial({color:0x08090b,roughness:.2,metalness:.4});
-let player=new THREE.Group();player.position.set(0,0,3);scene.add(player);
-const torso=mesh(player,new THREE.BoxGeometry(.9,1.15,.55),shirtMat,[0,1.5,0]);
-torso.rotation.x=.05;
-const collar=mesh(player,new THREE.TorusGeometry(.22,.035,8,24),whiteMat,[0,1.82,.29]);collar.rotation.x=Math.PI/2;
-const head=mesh(player,new THREE.SphereGeometry(.38,20,16),skin,[0,2.38,0]);
-const hair=mesh(player,new THREE.SphereGeometry(.41,20,12,0,Math.PI*2,0,Math.PI*.55),hairMat,[0,2.56,0]);
-const hairTuft=mesh(player,new THREE.ConeGeometry(.18,.42,7),hairMat,[.08,2.86,0]);hairTuft.rotation.z=-.28;
-for(const sx of [-1,1]){
- const lens=mesh(player,new THREE.BoxGeometry(.23,.12,.045),lensMat,[sx*.15,2.4,.34]);
- const arm=capsule(player,.13,.62,shirtMat,[sx*.54,1.53,0]);arm.userData.arm=sx;
- arm.rotation.z=sx*.32;
- const fore=capsule(player,.105,.42,skin,[sx*.69,1.1,0]);fore.userData.fore=sx;fore.rotation.z=sx*.12;
- const leg=capsule(player,.15,.72,jeanMat,[sx*.23,.67,0]);leg.userData.leg=sx;
- const shoe=mesh(player,new THREE.BoxGeometry(.32,.17,.62),shoeMat,[sx*.23,.2,-.1]);shoe.userData.shoe=sx;
-}
-const chain=new THREE.Mesh(new THREE.TorusGeometry(.27,.026,8,28),goldMat);chain.rotation.x=Math.PI/2;chain.position.set(0,1.67,.32);player.add(chain);
-const scarf=new THREE.Group();scarf.position.set(0,1.78,-.05);player.add(scarf);
-const scarfA=mesh(scarf,new THREE.BoxGeometry(.12,.14,1.45),green,[.48,.02,-.48]);scarfA.rotation.x=-.13;scarfA.rotation.z=-.08;
-const scarfB=mesh(scarf,new THREE.BoxGeometry(.12,.14,1.45),green,[-.48,.02,-.48]);scarfB.rotation.x=-.13;scarfB.rotation.z=.08;
-for(const s of [scarfA,scarfB]){s.userData.scarf=true;}
-document.getElementById('loading').classList.add('hide');
-
-function makeAuto(){
- const g=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(1.45,.7,2.15),green);body.position.y=.65;body.castShadow=true;g.add(body);
- const roof=new THREE.Mesh(new THREE.BoxGeometry(1.15,.65,1.2),black);roof.position.set(0,1.25,.05);roof.castShadow=true;g.add(roof);
- const front=new THREE.Mesh(new THREE.BoxGeometry(1.0,.3,.06),yellow);front.position.set(0,.72,1.12);g.add(front);
- for(const x of [-.64,.64])for(const z of [-.68,.68]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.16,18),black);w.rotation.z=Math.PI/2;w.position.set(x,.25,z);g.add(w);}
- return g;
-}
-function makeDog(){
- const g=new THREE.Group(),brown=mat(0x815437,.9),darkDog=mat(0x211713,.85);
- const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.82,8,12),brown);body.rotation.z=Math.PI/2;body.position.y=.62;body.castShadow=true;g.add(body);
- const neck=new THREE.Mesh(new THREE.CylinderGeometry(.3,.38,.48,14),brown);neck.rotation.x=Math.PI/2;neck.position.set(0,.82,.42);g.add(neck);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.43,18,14),brown);head.position.set(0,1.0,.72);head.scale.set(1,.92,.9);g.add(head);
- const muzzle=new THREE.Mesh(new THREE.SphereGeometry(.19,14,10),darkDog);muzzle.position.set(0,.91,1.06);g.add(muzzle);
- for(const x of [-.3,.3])for(const z of [-.32,.32]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.09,.45,5,8),brown);leg.position.set(x,.31,z);leg.rotation.z=(x>0?.08:-.08);g.add(leg);}
- for(const x of [-.22,.22]){const ear=new THREE.Mesh(new THREE.ConeGeometry(.16,.42,7),brown);ear.position.set(x,1.37,.65);ear.rotation.x=-.35;g.add(ear);}
- for(const x of [-.14,.14]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.045,10,8),whiteMat);eye.position.set(x,1.1,1.08);g.add(eye);}
- const collar=new THREE.Mesh(new THREE.TorusGeometry(.29,.035,8,20),red);collar.rotation.x=Math.PI/2;collar.position.set(0,.79,.43);g.add(collar);
- return g;
-}
-function makeScooter(){
- const g=new THREE.Group(),pink=mat(0xf2388a,.55),lime=mat(0xb9f23b,.5);
- const deck=new THREE.Mesh(new THREE.BoxGeometry(1.05,.25,1.75),pink);deck.position.y=.55;g.add(deck);
- const stem=new THREE.Mesh(new THREE.CylinderGeometry(.09,.12,1.45,12),lime);stem.position.set(0,1.18,.62);stem.rotation.x=-.16;g.add(stem);
- const handle=new THREE.Mesh(new THREE.BoxGeometry(1.05,.09,.12),black);handle.position.set(0,1.78,.55);g.add(handle);
- for(const z of [-.65,.65]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.27,.27,.15,18),black);w.rotation.z=Math.PI/2;w.position.set(0,.28,z);g.add(w);}
- return g;
-}
-function makePothole(){
- const g=new THREE.Group();const ring=new THREE.Mesh(new THREE.CylinderGeometry(.8,.95,.08,28),black);ring.rotation.x=Math.PI/2;ring.position.y=.035;g.add(ring);
- for(let i=0;i<7;i++){const stone=new THREE.Mesh(new THREE.DodecahedronGeometry(.08+Math.random()*.08),mat(0x77736a));stone.position.set((Math.random()-.5)*1.2,.12,(Math.random()-.5)*.9);g.add(stone);}return g;
-}
-function makeBall(){const g=new THREE.Group();const b=new THREE.Mesh(new THREE.SphereGeometry(.25,18,14),red);g.add(b);const seam=new THREE.Mesh(new THREE.TorusGeometry(.17,.018,6,20),yellow);seam.rotation.y=.7;g.add(seam);return g;}
-function makeVimal(){
- const g=new THREE.Group();
- const pack=new THREE.Mesh(new THREE.BoxGeometry(.7,.95,.18),red);pack.castShadow=true;g.add(pack);
- const label=new THREE.Mesh(new THREE.BoxGeometry(.52,.42,.012),yellow);label.position.z=.1;g.add(label);
- const cv=document.createElement('canvas');cv.width=256;cv.height=128;const c=cv.getContext('2d');c.fillStyle='#fff3a0';c.fillRect(0,0,256,128);c.fillStyle='#d51f28';c.font='bold 46px Arial';c.textAlign='center';c.fillText('VIMAL',128,70);c.font='bold 16px Arial';c.fillText('₹ STREET CASH',128,96);
- const tx=new THREE.CanvasTexture(cv);const front=new THREE.Mesh(new THREE.PlaneGeometry(.52,.42),new THREE.MeshBasicMaterial({map:tx,transparent:true}));front.position.z=.115;g.add(front);
- g.userData.coin=true;return g;
-}
-const makers=[makeAuto,makeDog,makeScooter,makePothole,makeBall];
-let entities=[],lane=1,targetX=0,running=false,elapsed=0,score=0,cash=0,best=+(localStorage.getItem('chapri3dBest')||0),spawn=.6,speed=15;
-document.getElementById('best').textContent=String(best).padStart(5,'0');
-function spawnEntity(){
- const isCoin=Math.random()<.30;const o=isCoin?makeVimal():makers[Math.floor(Math.random()*makers.length)]();
- o.position.set(laneX[Math.floor(Math.random()*3)],isCoin?.75:0,-95);
- o.rotation.y=(Math.random()-.5)*.5;o.userData.coin=isCoin;o.userData.hit=false;scene.add(o);entities.push(o);
-}
-function move(d){if(!running)return;lane=Math.max(0,Math.min(2,lane+d));targetX=laneX[lane];}
-function reset(){
- entities.forEach(e=>scene.remove(e));entities=[];lane=1;targetX=0;player.position.set(0,0,3);elapsed=score=cash=0;spawn=.45;speed=15;running=true;
- document.getElementById('menu').classList.add('hide');document.getElementById('gameover').classList.add('hide');
-}
-function over(){
- running=false;const newBest=score>best;if(newBest){best=score;localStorage.setItem('chapri3dBest',best);document.getElementById('best').textContent=String(best).padStart(5,'0');}
- document.getElementById('overTitle').textContent=newBest?'NEW STREET KING.':'COOKED.';
- document.getElementById('overText').textContent='Score '+score+' · VIMAL '+cash+' · Best '+best+'. The street had other plans.';
- document.getElementById('gameover').classList.remove('hide');
-}
-function frame(dt){
- if(running){
-  elapsed+=dt;speed=15+Math.min(23,elapsed*.38);score=Math.floor(elapsed*14+cash*80);spawn-=dt;
-  if(spawn<=0){spawnEntity();spawn=Math.max(.38,.78-elapsed*.0035)+Math.random()*.18;}
-  for(const e of entities){
-   e.position.z+=speed*dt;
-   if(e.userData.coin){
-    e.rotation.y+=dt*3;e.rotation.z=Math.sin(elapsed*5+e.position.z)*.15;
-    if(Math.abs(e.position.z-player.position.z)<1.25&&Math.abs(e.position.x-player.position.x)<1.15){cash++;e.position.z=999;}
-   }else if(e.position.z>1.6&&e.position.z<4.1&&Math.abs(e.position.x-player.position.x)<1.08){over();break;}
-   if(e.userData.coin&&e.position.z<4)e.position.y=.75+Math.sin(elapsed*7+e.position.z)*.12;
-  }
-  entities=entities.filter(e=>{if(e.position.z>11||e.position.z===999){scene.remove(e);return false}return true;});
-  player.position.x=THREE.MathUtils.damp(player.position.x,targetX,11,dt);
-  player.rotation.z=THREE.MathUtils.damp(player.rotation.z,(targetX-player.position.x)*-.12,8,dt);
-  const run=Math.sin(elapsed*12.5); player.position.y=Math.abs(run)*.035; player.children.forEach(o=>{if(o.userData.leg)o.rotation.x=run*0.65*o.userData.leg;if(o.userData.arm)o.rotation.x=-run*0.45;if(o.userData.fore)o.rotation.x=-run*0.25;o.userData.scarf&&(o.rotation.y=Math.sin(elapsed*10+o.position.x*3)*.08);});
-  camera.position.x=THREE.MathUtils.damp(camera.position.x,player.position.x*.28,4,dt);camera.lookAt(player.position.x*.15,1.15,-4);
-  document.getElementById('score').textContent=String(score).padStart(5,'0');document.getElementById('coins').textContent=cash;document.getElementById('speed').textContent=(speed/15).toFixed(1)+'x';
-  for(const o of scene.children)if(o.userData.loop){o.position.z+=speed*dt;if(o.position.z>9)o.position.z-=190;}
- }
- renderer.render(scene,camera);
- requestAnimationFrame(t=>{const d=Math.min(.04,(t-(frame.last||t))/1000);frame.last=t;frame(d)});
-}
-frame.last=performance.now();requestAnimationFrame(()=>frame(0));
-document.getElementById('start').onclick=reset;document.getElementById('again').onclick=reset;
-document.getElementById('left').onpointerdown=()=>move(-1);document.getElementById('right').onpointerdown=()=>move(1);
-addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','a','A','d','D'].includes(e.key))e.preventDefault();if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')move(-1);if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')move(1);if((e.key==='Enter'||e.key===' ')&&!running)reset();});
-addEventListener('pointerdown',e=>{if(!running||e.target.closest('button'))return;move(e.clientX<innerWidth/2?-1:1);});
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
-</script><style>
-#runfx{position:fixed;inset:0;pointer-events:none;z-index:6;overflow:hidden}
-#runfx .asset{position:absolute;left:50%;top:50%;transform-origin:center bottom;object-fit:contain;filter:drop-shadow(0 14px 10px rgba(0,0,0,.38));user-select:none;pointer-events:none;will-change:transform,width,height}
-#runfx .pickup{filter:drop-shadow(0 0 12px #ffd32f) drop-shadow(0 14px 8px #0008)}
-#ability{position:fixed;z-index:7;left:50%;top:74px;transform:translateX(-50%);display:flex;gap:7px;align-items:center;padding:7px 11px;border:1px solid #ffffff22;border-radius:999px;background:#080806bb;backdrop-filter:blur(8px);font:900 9px Arial;letter-spacing:2px;color:#ffd32f;opacity:0;transition:.2s}
-#ability.show{opacity:1}
-#chase{position:fixed;z-index:7;left:50%;bottom:78px;transform:translateX(-50%);width:min(360px,60vw);opacity:0;transition:.25s}
-#chase.show{opacity:1}
-#chase .ct{display:flex;justify-content:space-between;color:#fff;font:900 8px Arial;letter-spacing:2px;margin-bottom:5px}
-#chase .bar{height:6px;border-radius:9px;background:#ffffff22;overflow:hidden}
-#chase .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd32f,#f33);box-shadow:0 0 12px #f33;transition:width .12s}
-#deathFX{position:fixed;inset:0;z-index:9;pointer-events:none;background:radial-gradient(circle,transparent 25%,#e11 100%);opacity:0}
-@keyframes hit{0%,100%{opacity:0}15%{opacity:.55}35%{opacity:.1}}
-@media(max-width:700px){#ability{top:58px;font-size:8px}#chase{bottom:90px;width:72vw}}
+:root{--bg:#090d14;--panel:#111a25;--line:#263748;--lime:#c8ff45;--cyan:#5de4e8;--muted:#91a1b2;--white:#f3f7f8}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--white);font-family:Inter,ui-sans-serif,system-ui,Arial}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,#20334680,transparent 55%),linear-gradient(135deg,#0a111b,#080b10)}
+#arena{position:fixed;inset:0;width:100%;height:100%;display:block}
+.topbar{position:fixed;z-index:3;top:0;left:0;right:0;padding:18px 22px;display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none}
+.brand{font-size:clamp(21px,4vw,32px);font-weight:1000;letter-spacing:-1.5px;line-height:.9}.brand span{color:var(--lime)}.subbrand{font-size:9px;letter-spacing:3px;color:#94a6b8;margin-top:8px;font-weight:800}
+.hud{display:flex;gap:8px}.pill{background:#0d1722d9;border:1px solid #314355;border-radius:12px;padding:9px 13px;min-width:76px;text-align:right;backdrop-filter:blur(12px)}.pill small{display:block;color:var(--muted);font-size:8px;font-weight:900;letter-spacing:2px}.pill b{font-size:18px;font-variant-numeric:tabular-nums}
+.overlay{position:fixed;z-index:5;inset:0;display:grid;place-items:center;padding:18px;background:#050a10b8;backdrop-filter:blur(13px)}.hidden{display:none!important}
+.panel{width:min(520px,96vw);max-height:92vh;overflow:auto;padding:30px;border:1px solid #334a5d;border-radius:24px;background:linear-gradient(145deg,#152231f5,#0b121bf5);box-shadow:0 35px 110px #000b}
+.kicker{font-size:9px;letter-spacing:4px;color:var(--lime);font-weight:1000}.hero{font-size:clamp(48px,11vw,78px);font-weight:1000;letter-spacing:-5px;line-height:.82;margin:15px 0 12px}.hero span{color:var(--lime)}.desc{color:#a9b8c5;font-size:13px;line-height:1.7;margin:0 0 22px}
+.field{width:100%;padding:14px 15px;border-radius:11px;border:1px solid #34495b;background:#08111b;color:#fff;font-size:14px;outline:none;margin:6px 0}.field:focus{border-color:var(--lime)}.field::placeholder{color:#728497}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.btn{border:0;border-radius:11px;padding:14px 16px;background:var(--lime);color:#10160a;font-weight:1000;letter-spacing:.5px;cursor:pointer;transition:transform .15s,filter .15s}.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}.btn.secondary{background:#1d2b39;color:#e8f0f6;border:1px solid #3b5063}.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.status{min-height:20px;color:#9fb0be;font-size:11px;line-height:1.5;margin:12px 0}.tiny{color:#708294;font-size:10px;line-height:1.6;margin-top:14px}
+.roomcode{font-size:42px;font-weight:1000;letter-spacing:10px;text-align:center;color:var(--lime);padding:16px 8px;border:1px dashed #617b38;border-radius:14px;margin:16px 0;font-variant-numeric:tabular-nums}
+.roster{display:grid;gap:7px;margin:14px 0}.playerrow{display:flex;align-items:center;justify-content:space-between;background:#ffffff09;border:1px solid #ffffff0b;border-radius:9px;padding:10px 12px;font-size:12px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--lime);margin-right:9px}
+.leaderboard{position:fixed;z-index:3;top:105px;right:16px;width:190px;padding:13px;border-radius:14px;border:1px solid #354b5c;background:#0b1420d9;backdrop-filter:blur(10px);pointer-events:none}.leaderboard h3{font-size:9px;letter-spacing:2px;color:var(--lime);margin:0 0 10px}.scoreline{display:flex;justify-content:space-between;font-size:11px;padding:5px 0;color:#dce5eb}.scoreline b{font-variant-numeric:tabular-nums}
+.bottomhint{position:fixed;z-index:3;bottom:14px;left:50%;transform:translateX(-50%);color:#9aabba;font-size:9px;letter-spacing:1.5px;white-space:nowrap;pointer-events:none}
+.mobile-controls{position:fixed;z-index:4;bottom:35px;left:18px;right:18px;display:none;justify-content:space-between;pointer-events:none}.pad{display:grid;grid-template-columns:repeat(3,45px);grid-template-rows:repeat(2,43px);gap:4px;pointer-events:auto}.pad button,.dash{border:1px solid #ffffff33;border-radius:10px;background:#111e2bcc;color:#fff;font-size:17px;touch-action:none}.pad button[data-k="up"]{grid-column:2}.pad button[data-k="left"]{grid-column:1;grid-row:2}.pad button[data-k="down"]{grid-column:2;grid-row:2}.pad button[data-k="right"]{grid-column:3;grid-row:2}.dash{width:66px;height:66px;border-radius:50%;align-self:end;background:#c8ff4525;border-color:#c8ff45;color:var(--lime);font-size:10px;font-weight:1000}
+@media(max-width:700px){.topbar{padding:12px}.subbrand{font-size:7px}.pill{min-width:57px;padding:7px 8px}.pill b{font-size:15px}.pill small{font-size:7px}.leaderboard{top:85px;right:10px;width:145px;padding:9px}.scoreline{font-size:9px}.mobile-controls{display:flex}.bottomhint{bottom:116px;font-size:7px}.panel{padding:22px}.actions{grid-template-columns:1fr}}
 </style>
-<div id="runfx"></div>
-<div id="ability"><span id="abilityName">SHIELD</span><b id="abilityTime">READY</b></div>
-<div id="chase"><div class="ct"><span>POLICE CHASE</span><b id="chaseText">0%</b></div><div class="bar"><i id="chaseBar"></i></div></div>
-<div id="deathFX"></div>
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+</head>
+<body>
+<canvas id="arena"></canvas>
+<div class="topbar"><div><div class="brand">GULLY <span>GANG</span></div><div class="subbrand">SOCIETY SHOWDOWN / ONLINE ARENA</div></div><div class="hud"><div class="pill"><small>TIME</small><b id="time">90</b></div><div class="pill"><small>YOUR SCORE</small><b id="myScore">0</b></div><div class="pill"><small>PLAYERS</small><b id="playerCount">0/8</b></div></div></div>
+<div class="leaderboard"><h3>LIVE RANKINGS</h3><div id="scores"></div></div>
+<div class="bottomhint" id="hint">WASD / ARROWS TO MOVE · SPACE TO DASH · COLLECT ENERGY</div>
+<div class="mobile-controls"><div class="pad"><button data-k="up">↑</button><button data-k="left">←</button><button data-k="down">↓</button><button data-k="right">→</button></div><button class="dash" id="dashBtn">DASH</button></div>
+<div class="overlay" id="home"><div class="panel"><div class="kicker">A GAME FOR YOUR GULLY</div><div class="hero">GULLY<br><span>GANG.</span></div><p class="desc">Your society is the arena. Race your friends, grab energy orbs, dash through chaos and claim the top spot. Up to 8 players. One champion.</p><input class="field" id="nickname" maxlength="16" placeholder="Enter your player name" value="Player"><input class="field" id="serverUrl" placeholder="Multiplayer server URL (Render backend)"><div class="actions"><button class="btn" id="createBtn">CREATE ROOM</button><button class="btn secondary" id="joinBtn">JOIN WITH CODE</button></div><input class="field" id="joinCode" maxlength="6" placeholder="ROOM CODE" style="text-align:center;text-transform:uppercase;letter-spacing:5px"><div class="status" id="homeStatus">Enter your backend URL once, then create a private room.</div><div class="tiny">Real-time online play requires the Gully Gang Node.js server to be deployed. The room code connects everyone to the same server-controlled match.</div></div></div>
+<div class="overlay hidden" id="lobby"><div class="panel"><div class="kicker">PRIVATE SOCIETY ROOM</div><div class="hero" style="font-size:52px">ROOM <span>READY.</span></div><p class="desc">Share this code with your friends. They can join from any phone or computer.</p><div class="roomcode" id="roomCode">------</div><button class="btn secondary" id="copyBtn" style="width:100%">COPY ROOM CODE</button><div class="roster" id="roster"></div><div class="status" id="lobbyStatus">Waiting for players…</div><button class="btn" id="startBtn" style="width:100%">START MATCH</button><button class="btn secondary" id="leaveBtn" style="width:100%;margin-top:8px">LEAVE ROOM</button></div></div>
+<div class="overlay hidden" id="result"><div class="panel"><div class="kicker">SOCIETY SHOWDOWN COMPLETE</div><div class="hero" style="font-size:56px">GULLY <span>CHAMP.</span></div><p class="desc" id="resultText">The arena has a new legend.</p><div id="finalScores" class="roster"></div><button class="btn" id="rematchBtn" style="width:100%">PLAY AGAIN</button><button class="btn secondary" id="homeBtn" style="width:100%;margin-top:8px">BACK TO HOME</button></div></div>
+<script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
 <script>
-(()=>{
-const FX=document.getElementById('runfx'), abilityEl=document.getElementById('ability'), abilityName=document.getElementById('abilityName'), abilityTime=document.getElementById('abilityTime'), chaseEl=document.getElementById('chase'), chaseBar=document.getElementById('chaseBar'), chaseText=document.getElementById('chaseText'), deathFX=document.getElementById('deathFX');
-const IMG={
- dog:'https://i.pinimg.com/736x/f2/6b/7b/f26b7b750915b749541dc40783a22195.jpg',
- scooter:'https://www.wrapstyle.com/content/img_cache/1200x675/1690368701-Italjet-Dragster-200-Lady-Hoonigan-Wrap-Wrapstyle03-2.jpeg',
- pothole:'https://commons.wikimedia.org/wiki/Special:Redirect/file/Road_pothole.jpg',
- vimal:'https://tpackss.globaltobaccocontrol.org/sites/default/files/styles/500x500/public/pack_images/IND_MA_VAI_T4_03_03_002_0_4.JPG?itok=MXlZa5vR'
-};
-const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['arrowup','arrowdown',' '].includes(e.key.toLowerCase()))e.preventDefault();});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-let A=false, lane2=1, tx=0, jump=0, slide=0, runT=0, score2=0, cash2=0, spd=15, spawn2=.7, shake=0, police=null, chase=0, chaseStarted=false, ability=null, abilityT=0, invuln=0, dead=false, deathT=0;
-const L=[-2.7,0,2.7], obs=[];
-function img(type,z){const el=document.createElement('img');el.className='asset '+(type==='vimal'?'pickup':'');el.src=IMG[type];el.alt='';FX.appendChild(el);return el}
-function project(z,x,y=0){const dz=Math.max(1,z+12), s=Math.min(4.8,58/dz), px=innerWidth/2+x*s*innerWidth/900, py=innerHeight*.53+y*s*innerHeight/900+dz*0.8;return [px,py,s]}
-function makeCar(pol=false){
- const g=new THREE.Group(),body=mat(pol?0x10161b:0x26364a,.45,.25),white=mat(0xf2f2ee,.55),redm=mat(0xd51f2d,.5),bluem=mat(0x246bff,.35);
- function part(geo,m,p){const q=new THREE.Mesh(geo,m);q.position.set(...p);q.castShadow=true;q.receiveShadow=true;g.add(q);return q}
- part(new THREE.BoxGeometry(1.5,.65,2.7),body,[0,.65,0]);
- part(new THREE.BoxGeometry(1.15,.55,1.35),white,[0,1.15,-.15]);
- for(const x of [-.68,.68])for(const z of [-.9,.9]){const w=part(new THREE.CylinderGeometry(.22,.22,.18,16),black,[x,.27,z]);w.rotation.z=Math.PI/2}
- if(pol){for(const [m,x] of [[redm,-.24],[bluem,.24]])part(new THREE.BoxGeometry(.42,.12,.12),m,[x,1.52,0])}
- return g
-}
-function spawn2o(){
- const r=Math.random(), l=L[Math.floor(Math.random()*3)];
- let o={z:-100,x:l,lane:Math.floor((l+2.7)/2.7),kind:'scooter',el:null,mesh:null,jumpable:false,slideable:false,hit:false};
- if(r<.24){o.kind='dog';o.el=img('dog',o.z)}
- else if(r<.44){o.kind='scooter';o.el=img('scooter',o.z)}
- else if(r<.58){o.kind='pothole';o.el=img('pothole',o.z);o.jumpable=true}
- else if(r<.70){o.kind='traffic';o.mesh=makeCar(false);o.mesh.position.set(o.x,0,o.z);scene.add(o.mesh);o.jumpable=true}
- else if(r<.78){o.kind='barrier';o.mesh=cube(1.9,1.8,.35,red,-.0,.9,o.z);o.mesh.position.x=o.x;scene.add(o.mesh);o.slideable=true}
- else if(r<.87){o.kind='vimal';o.el=img('vimal',o.z)}
- else {o.kind='power';o.mesh=new THREE.Mesh(new THREE.OctahedronGeometry(.45),goldMat);o.mesh.position.set(o.x,1.15,o.z);scene.add(o.mesh);o.power=['shield','magnet','turbo'][Math.floor(Math.random()*3)];o.jumpable=true}
- obs.push(o);
-}
-function cleanup(o){if(o.el)o.el.remove();if(o.mesh)scene.remove(o.mesh)}
-function setAbility(t){ability=t;abilityT=t==='shield'?7:t==='magnet'?9:5;abilityName.textContent=t.toUpperCase();abilityEl.classList.add('show')}
-function move2(d){if(!A||dead)return;lane2=Math.max(0,Math.min(2,lane2+d));tx=L[lane2]}
-function doJump(){if(!A||dead||jump>0.02||slide>0)return;jump=1}
-function doSlide(){if(!A||dead||jump>0.1)return;slide=1}
-addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')move2(-1);if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')move2(1);if(e.key==='ArrowUp'||e.key===' ')doJump();if(e.key==='ArrowDown'||e.key.toLowerCase()==='s'||e.key.toLowerCase()==='c')doSlide()});
-document.getElementById('left')?.addEventListener('pointerdown',()=>move2(-1));document.getElementById('right')?.addEventListener('pointerdown',()=>move2(1));
-const touch=document.querySelector('.touch');if(touch){const b=document.createElement('button');b.textContent='↑';b.onpointerdown=doJump;touch.appendChild(b);const c=document.createElement('button');c.textContent='↓';c.onpointerdown=doSlide;touch.appendChild(c)}
-function start2(){
- A=true;dead=false;score2=0;cash2=0;spd=15;spawn2=.4;chase=0;chaseStarted=false;ability=null;abilityT=0;invuln=0;deathT=0;lane2=1;tx=0;
- player.rotation.set(0,0,0);player.scale.set(1,1,1);player.position.set(0,0,3);
- obs.splice(0).forEach(cleanup);if(police){scene.remove(police);police=null}
- chaseEl.classList.remove('show');chaseBar.style.width='0%';abilityEl.classList.remove('show');
- document.getElementById('menu')?.classList.add('hide');document.getElementById('gameover')?.classList.add('hide');
- document.getElementById('score').textContent='00000';document.getElementById('coins').textContent='0';
-}
-function die2(reason='YOU GOT COOKED'){
- if(dead)return;
- if(typeof ss!=='undefined'&&ss.active){ssSendHost({type:'score',score:Math.floor(score2),cash:cash2});}dead=true;A=false;deathT=0;invuln=0;deathFX.style.animation='hit .6s';
- document.getElementById('overTitle').textContent=reason;
- const legend=streetRank(score2);let report='Score '+score2+' · VIMAL '+cash2+' · '+legend+'. The street had other plans.';if(challengeTarget>0){report+=' '+(score2>=challengeTarget?'YOU BEAT THE CHALLENGE!':'You need '+(challengeTarget-score2)+' more points to beat your friend.');}document.getElementById('overText').textContent=report;
- setTimeout(()=>document.getElementById('gameover')?.classList.remove('hide'),850)
-}
-function update2(dt){
- if(!A&&!dead)return;
- if(typeof ss!=='undefined'&&ss.active&&A){ss.scoreClock+=dt;if(ss.scoreClock>.45){ss.scoreClock=0;ssSendHost({type:'score',score:Math.floor(score2),cash:cash2});}}
- if(dead){deathT+=dt;player.rotation.z=THREE.MathUtils.damp(player.rotation.z,-1.45,7,dt);player.rotation.x=THREE.MathUtils.damp(player.rotation.x,.55,5,dt);player.position.y=THREE.MathUtils.damp(player.position.y,-.15,5,dt);camera.position.x+=Math.sin(deathT*35)*.08;if(deathT>.9){deathT=.9}return}
- runT+=dt;score2=Math.floor(score2+dt*18);spd=Math.min(32,15+runT*.42);spawn2-=dt;
- if(spawn2<=0){spawn2=Math.max(.32,.7-runT*.004)+Math.random()*.18;spawn2o()}
- if(keys['arrowleft']||keys['a']){move2(-1);keys['arrowleft']=keys['a']=false}if(keys['arrowright']||keys['d']){move2(1);keys['arrowright']=keys['d']=false}
- if(keys['arrowup']||keys[' ']){doJump();keys['arrowup']=keys[' ']=false}if(keys['arrowdown']||keys['s']||keys['c']){doSlide();keys['arrowdown']=keys['s']=keys['c']=false}
- if(jump>0){jump+=dt*2.8;if(jump>=Math.PI){jump=0}else{player.position.y=Math.sin(jump)*1.5}}
- else player.position.y=THREE.MathUtils.damp(player.position.y,0,12,dt);
- if(slide>0){slide+=dt*3;if(slide>=Math.PI){slide=0;player.scale.y=1}else player.scale.y=.62}
- else player.scale.y=THREE.MathUtils.damp(player.scale.y,1,12,dt);
- player.position.x=THREE.MathUtils.damp(player.position.x,tx,10,dt);player.rotation.z=THREE.MathUtils.damp(player.rotation.z,(tx-player.position.x)*-.18,8,dt);
- for(let i=obs.length-1;i>=0;i--){const o=obs[i];o.z+=spd*dt;if(o.mesh)o.mesh.position.z=o.z;if(o.mesh&&o.kind==='power'){o.mesh.rotation.x+=dt*2;o.mesh.rotation.y+=dt*3}
-   if(o.el){const [px,py,s]=project(o.z,o.x,o.kind==='pothole'?-1.55:0);o.el.style.left=px+'px';o.el.style.top=py+'px';const w=(o.kind==='dog'?95:o.kind==='scooter'?120:o.kind==='pothole'?170:70)*s;o.el.style.width=w+'px';o.el.style.height='auto';o.el.style.transform='translate(-50%,-100%) scale('+s*.75+')';o.el.style.zIndex=String(Math.floor(1000-o.z))}
-   if(o.kind==='vimal'&&Math.abs(o.z-3)<2.3&&Math.abs(o.x-player.position.x)<1.35){cash2++;score2+=100;cleanup(o);obs.splice(i,1);continue}
-   if(o.kind==='power'&&Math.abs(o.z-3)<2.2&&Math.abs(o.x-player.position.x)<1.3){setAbility(o.power);cleanup(o);obs.splice(i,1);continue}
-   if(o.z>1.7&&o.z<4.2&&Math.abs(o.x-player.position.x)<1.05){
-      const safeJump=jump>0.35;const safeSlide=slide>0.35;
-      if(o.kind==='pothole'&&!safeJump || o.kind==='barrier'&&!safeSlide || ['dog','scooter','traffic'].includes(o.kind)&&!safeJump){if(ability==='shield'&&abilityT>0){abilityT=0;ability=null;invuln=1.2}else if(invuln<=0)die2('YOU GOT COOKED')}
-   }
-   if(o.z>11){cleanup(o);obs.splice(i,1)}
- }
- if(invuln>0)invuln-=dt;
- if(abilityT>0){abilityT-=dt;abilityTime.textContent=Math.ceil(abilityT)+'s';if(ability==='turbo')spd=Math.min(40,spd+10);if(abilityT<=0){ability=null;abilityEl.classList.remove('show')}}else if(!ability)abilityEl.classList.remove('show');
- if(ability==='magnet'){for(const o of obs)if(o.kind==='vimal'&&Math.abs(o.z-3)<18)o.x=THREE.MathUtils.damp(o.x,player.position.x,6,dt)}
- if(runT>12){chaseStarted=true;chase=Math.min(100,chase+dt*(4.2-(ability==='turbo'?2.2:0)));chaseEl.classList.add('show');chaseBar.style.width=chase+'%';chaseText.textContent=Math.floor(chase)+'%';if(!police){police=makeCar(true);police.position.set(0,.02,8);scene.add(police)}if(police){police.position.x=THREE.MathUtils.damp(police.position.x,player.position.x,4,dt);police.position.z=8-Math.min(5,chase/22);if(chase>=100)die2('POLICE GOT YOU')}}
- document.getElementById('score').textContent=String(Math.floor(score2)).padStart(5,'0');document.getElementById('coins').textContent=cash2;document.getElementById('speed').textContent=(spd/15).toFixed(1)+'x';
- camera.position.x=THREE.MathUtils.damp(camera.position.x,player.position.x*.28,5,dt);camera.lookAt(player.position.x*.15,1.05,-5);
- if(shake>0){camera.position.y+=Math.sin(performance.now()*.06)*shake;shake*=.9}
-}
-const oldRunning=running;running=false;
-function loop2(t){const d=Math.min(.033,(t-(loop2.last||t))/1000);loop2.last=t;update2(d);renderer.render(scene,camera);requestAnimationFrame(loop2)}requestAnimationFrame(loop2);
-document.getElementById('start')?.addEventListener('click',start2);document.getElementById('again')?.addEventListener('click',()=>{if(typeof ss!=='undefined'&&ss.active){if(ss.host)startSocietyMatch();else{start2();}}else start2();});
-let challengeTarget=0;
-try{challengeTarget=Math.max(0,Math.min(999999,parseInt(new URLSearchParams(location.search).get('challenge')||'0',10)||0));}catch(e){}
-function streetRank(n){if(n>=2500)return 'STREET LEGEND';if(n>=1200)return 'LANE KING';if(n>=500)return 'GULLY PRO';if(n>=150)return 'TRAFFIC TRAINEE';return 'FRESH MEAT';}
-const challengeBanner=document.getElementById('challengeBanner');
-if(challengeTarget>0&&challengeBanner){challengeBanner.textContent='FRIEND CHALLENGE: score '+challengeTarget+' points. Can you beat it?';challengeBanner.classList.add('show');}
-
-/* Room-based multiplayer extension for Society Showdown */
-const ss={peer:null,host:false,active:false,code:null,name:'Player',hostConn:null,connections:new Map(),players:{},scores:{},scoreClock:0,match:false};
-const ssSetup=document.getElementById('ssSetup'),ssLobby=document.getElementById('ssLobby'),ssHud=document.getElementById('ssHud');
-function ssStatus(t){document.getElementById('ssSetupStatus').textContent=t;}
-function ssLobbyStatus(t){document.getElementById('ssLobbyStatus').textContent=t;}
-function ssRenderRoster(){
- const el=document.getElementById('ssRoster');el.innerHTML='';
- Object.values(ss.players).forEach(p=>{const row=document.createElement('div');row.className='ss-player';const n=document.createElement('span');n.textContent=p.name+(p.host?' · HOST':'');const s=document.createElement('b');s.textContent=p.ready?'READY':'CONNECTED';s.style.color='#b9f23b';row.append(n,s);el.appendChild(row)});
- document.getElementById('ssStart').disabled=!ss.host||Object.keys(ss.players).length<1;
-}
-function ssRenderScores(){
- const el=document.getElementById('ssScores');el.innerHTML='';
- Object.values(ss.scores).sort((a,b)=>b.score-a.score).forEach((p,i)=>{const row=document.createElement('div');row.className='ss-scoreline';const n=document.createElement('span');n.textContent=(i+1)+'. '+p.name;const s=document.createElement('b');s.textContent=p.score.toLocaleString();s.style.color='#d5ff6a';row.append(n,s);el.appendChild(row)});
-}
-function ssBroadcast(data){for(const conn of ss.connections.values()){if(conn.open)conn.send(data)}}
-function ssSendHost(data){if(ss.host){if(data&&data.type==='score'&&ss.peer&&ss.players[ss.peer.id]){const id=ss.peer.id;ss.scores[id]={id,name:ss.players[id].name,score:Math.max(0,Math.min(999999,Number(data.score)||0)),cash:Math.max(0,Math.min(9999,Number(data.cash)||0))};ssRenderScores();ssBroadcast({type:'scores',scores:Object.values(ss.scores)});}return}if(ss.hostConn&&ss.hostConn.open)ss.hostConn.send(data)}
-function ssSetPlayer(id,name,host=false){ss.players[id]={id,name:String(name||'Player').slice(0,16),host,ready:true};ss.scores[id]=ss.scores[id]||{id,name:ss.players[id].name,score:0,cash:0};}
-function ssPublishRoster(){ssBroadcast({type:'roster',players:Object.values(ss.players)});ssRenderRoster();}
-function ssHandleHostData(conn,data){
- if(!data||typeof data!=='object')return;
- if(data.type==='hello'){
-  const id=conn.peer;ssSetPlayer(id,data.name||'Player',false);
-  if(conn.peer!=='host-local')ss.connections.set(id,conn);
-  try{conn.send({type:'welcome',players:Object.values(ss.players),code:ss.code})}catch(e){}
-  ssPublishRoster();
- }else if(data.type==='score'){
-  const id=conn.peer;if(ss.players[id]){ss.scores[id]={id,name:ss.players[id].name,score:Math.max(0,Math.min(999999,Number(data.score)||0)),cash:Math.max(0,Math.min(9999,Number(data.cash)||0))};}
-  ssRenderScores();ssBroadcast({type:'scores',scores:Object.values(ss.scores)});
- }else if(data.type==='leave'){
-  delete ss.players[conn.peer];delete ss.scores[conn.peer];ss.connections.delete(conn.peer);ssPublishRoster();
- }
-}
-function ssHandleClientData(data){
- if(!data||typeof data!=='object')return;
- if(data.type==='welcome'||data.type==='roster'){ss.players={};(data.players||[]).forEach(p=>ssSetPlayer(p.id,p.name,p.host));ssRenderRoster();ssLobbyStatus('Connected. Waiting for host to start.');}
- if(data.type==='scores'){ss.scores={};(data.scores||[]).forEach(p=>ss.scores[p.id]=p);ssRenderScores();}
- if(data.type==='start'){ssLobby.classList.add('hide');ss.match=true;ssHud.style.display='block';start2();}
- if(data.type==='host-left'){ssLobbyStatus('Host disconnected. Leave and create a new room.');}
-}
-function ssShowLobby(){
- ssSetup.classList.add('hide');ssLobby.classList.remove('hide');document.getElementById('ssRoomCode').textContent=ss.code||'------';ssRenderRoster();
-}
-function ssReset(){
- try{if(ss.host)ssBroadcast({type:'host-left'});else if(ss.hostConn&&ss.hostConn.open)ss.hostConn.send({type:'leave'});if(ss.peer)ss.peer.destroy()}catch(e){}
- ss.peer=null;ss.hostConn=null;ss.connections.clear();ss.players={};ss.scores={};ss.host=false;ss.active=false;ss.match=false;ss.code=null;ssHud.style.display='none';ssLobby.classList.add('hide');ssSetup.classList.add('hide');
-}
-function ssOpenSetup(){ssSetup.classList.remove('hide');ssLobby.classList.add('hide');}
-function ssCreateRoom(){
- if(!window.Peer){ssStatus('Multiplayer connection library did not load. Refresh and try again.');return}
- ssReset();ssSetup.classList.remove('hide');ss.host=true;ss.active=true;ss.name=(document.getElementById('ssName').value||'Player').trim().slice(0,16)||'Player';ss.code=Math.random().toString(36).slice(2,8).toUpperCase();
- ssStatus('Creating private room...');
- try{ss.peer=new Peer(ss.code,{debug:1});}catch(e){ssStatus('Could not start room: '+e.message);return}
- ss.peer.on('open',id=>{ss.code=id.toUpperCase();ssSetPlayer(id,ss.name,true);ssShowLobby();ssLobbyStatus('Room is live. Share the code with your friends.');});
- ss.peer.on('connection',conn=>{conn.on('data',d=>ssHandleHostData(conn,d));conn.on('close',()=>{delete ss.players[conn.peer];delete ss.scores[conn.peer];ss.connections.delete(conn.peer);ssPublishRoster()});});
- ss.peer.on('error',e=>ssStatus('Room error: '+(e.type||e.message||'connection issue')+'. Try creating another room.'));
-}
-function ssJoinRoom(){
- if(!window.Peer){ssStatus('Multiplayer connection library did not load. Refresh and try again.');return}
- const code=(document.getElementById('ssCodeInput').value||'').trim().toUpperCase();
- if(!/^[A-Z0-9]{6}$/.test(code)){ssStatus('Enter the 6-character room code first.');return}
- ssReset();ssSetup.classList.remove('hide');ss.host=false;ss.active=true;ss.name=(document.getElementById('ssName').value||'Player').trim().slice(0,16)||'Player';ss.code=code;ssStatus('Connecting to room '+code+'...');
- ss.peer=new Peer();ss.peer.on('open',()=>{const conn=ss.peer.connect(code,{reliable:true});ss.hostConn=conn;
-  conn.on('open',()=>{conn.send({type:'hello',name:ss.name});ssShowLobby();ssLobbyStatus('Connected to host. Waiting for match...');});
-  conn.on('data',ssHandleClientData);conn.on('close',()=>ssLobbyStatus('Connection lost. The host may have left.'));
-  conn.on('error',e=>ssStatus('Could not join: '+(e.message||'connection error')));
- });
- ss.peer.on('error',e=>ssStatus('Connection error: '+(e.type||e.message||'try again')));
-}
-function startSocietyMatch(){
- if(!ss.active||!ss.host)return;
- ss.scores={};Object.values(ss.players).forEach(p=>ss.scores[p.id]={id:p.id,name:p.name,score:0,cash:0});
- ss.match=true;ssBroadcast({type:'start'});ssHud.style.display='block';ssLobby.classList.add('hide');ssRenderScores();start2();
-}
-document.getElementById('ssOpen').addEventListener('click',ssOpenSetup);
-document.getElementById('ssBack').addEventListener('click',()=>ssSetup.classList.add('hide'));
-document.getElementById('ssCreate').addEventListener('click',ssCreateRoom);
-document.getElementById('ssJoin').addEventListener('click',ssJoinRoom);
-document.getElementById('ssStart').addEventListener('click',startSocietyMatch);
-document.getElementById('ssLeave').addEventListener('click',()=>{ssReset();});
-document.getElementById('ssCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(ss.code||'');document.getElementById('ssCopy').textContent='COPIED ✓';setTimeout(()=>document.getElementById('ssCopy').textContent='COPY ROOM CODE',1800)}catch(e){ssLobbyStatus('Room code: '+ss.code)}});
-const ssOldDie=die2;
-
-async function shareStreetLegend(){
- const score=Math.floor(score2),rank=streetRank(score),url=new URL(location.href);url.search='';url.hash='';url.searchParams.set('challenge',String(score));
- const shareText='I scored '+score+' in CHAPRI RUN and earned the '+rank+' title. Think you can beat me?';
- const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1920;
- const ctx=canvas.getContext('2d');
- const bg=ctx.createLinearGradient(0,0,1080,1920);bg.addColorStop(0,'#17160f');bg.addColorStop(.48,'#090a08');bg.addColorStop(1,'#211708');ctx.fillStyle=bg;ctx.fillRect(0,0,1080,1920);
- // Street-light glow and a stylised road create a recognisable game-world backdrop.
- const glow=ctx.createRadialGradient(790,650,20,790,650,620);glow.addColorStop(0,'#ffcf3d30');glow.addColorStop(1,'#ffcf3d00');ctx.fillStyle=glow;ctx.fillRect(0,0,1080,1400);
- ctx.fillStyle='#0e100d';ctx.beginPath();ctx.moveTo(260,1030);ctx.lineTo(820,1030);ctx.lineTo(1080,1920);ctx.lineTo(0,1920);ctx.closePath();ctx.fill();
- ctx.strokeStyle='#ffd32f';ctx.lineWidth=8;ctx.globalAlpha=.78;ctx.beginPath();ctx.moveTo(500,1060);ctx.lineTo(430,1920);ctx.moveTo(580,1060);ctx.lineTo(650,1920);ctx.stroke();ctx.globalAlpha=1;
- ctx.setLineDash([42,38]);ctx.lineWidth=5;ctx.strokeStyle='#ffffff40';ctx.beginPath();ctx.moveTo(540,1120);ctx.lineTo(540,1900);ctx.stroke();ctx.setLineDash([]);
- // Framed editorial layout.
- ctx.strokeStyle='#ffd32f';ctx.lineWidth=3;ctx.strokeRect(34,34,1012,1852);
- ctx.strokeStyle='#ffffff20';ctx.lineWidth=1;ctx.strokeRect(54,54,972,1812);
- ctx.fillStyle='#ffd32f';ctx.font='900 27px Arial, sans-serif';ctx.letterSpacing='7px';ctx.fillText('THE STREET DOES NOT FORGIVE.',82,132);ctx.letterSpacing='0px';
- ctx.fillStyle='#fff';ctx.font='900 112px Impact,Arial Black,sans-serif';ctx.fillText('CHAPRI',78,275);ctx.fillStyle='#ffd32f';ctx.fillText('RUN.',78,385);
- ctx.fillStyle='#aaa';ctx.font='700 25px Arial,sans-serif';ctx.fillText('TRAFFIC POLICE  /  PLAYER PERFORMANCE REPORT',84,445);
- // Score panel.
- ctx.fillStyle='#11130f';ctx.strokeStyle='#5b4a1e';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(74,520,932,500,24);ctx.fill();ctx.stroke();
- ctx.fillStyle='#a99a70';ctx.font='800 25px Arial,sans-serif';ctx.fillText('FINAL SCORE',112,600);
- ctx.fillStyle='#ffd32f';let scoreFont=220;ctx.font='900 '+scoreFont+'px Impact,Arial Black,sans-serif';while(ctx.measureText(String(score)).width>820&&scoreFont>100){scoreFont-=8;ctx.font='900 '+scoreFont+'px Impact,Arial Black,sans-serif';}ctx.fillText(String(score),104,825);
- ctx.fillStyle='#fff';ctx.font='700 23px Arial,sans-serif';ctx.fillText('POINTS',112,900);
- // Rank chip.
- ctx.fillStyle='#ffd32f';ctx.beginPath();ctx.roundRect(82,1080,916,112,18);ctx.fill();
- ctx.fillStyle='#151208';ctx.font='900 54px Impact,Arial Black,sans-serif';ctx.fillText(rank,116,1152);
- ctx.fillStyle='#f0e8d2';ctx.font='800 28px Arial,sans-serif';ctx.fillText('VIMAL PACKETS COLLECTED',90,1280);
- ctx.fillStyle='#ffd32f';ctx.font='900 76px Impact,Arial Black,sans-serif';ctx.fillText(String(cash2).padStart(2,'0'),90,1370);
- ctx.fillStyle='#ffffff';ctx.font='900 40px Arial,sans-serif';ctx.fillText('THINK YOU CAN BEAT THIS?',90,1530);
- ctx.fillStyle='#ffd32f';ctx.font='900 58px Impact,Arial Black,sans-serif';ctx.fillText('PROVE IT.',90,1610);
- ctx.fillStyle='#d1c8b3';ctx.font='24px Arial,sans-serif';ctx.fillText('OPEN THE CHALLENGE LINK  •  TAKE THE RUN',90,1680);
- ctx.fillStyle='#9c9278';ctx.font='20px Arial,sans-serif';ctx.fillText((location.host||'CHAPRI RUN').toUpperCase(),90,1800);
- ctx.fillStyle='#ffd32f';ctx.fillRect(90,1830,900,5);
- const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
- const file=blob?new File([blob],'chapri-run-story-card.png',{type:'image/png'}):null;
- try{
-  if(file&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({title:'My CHAPRI RUN result',text:shareText,url:url.toString(),files:[file]});return;}
-  if(navigator.share){await navigator.share({title:'CHAPRI RUN challenge',text:shareText,url:url.toString()});return;}
- }catch(e){if(e&&e.name==='AbortError')return;}
- try{
-  await navigator.clipboard.writeText(shareText+' '+url.toString());
-  const b=document.getElementById('shareRun');b.textContent='CHALLENGE LINK COPIED ✓';setTimeout(()=>b.textContent='⚡ SHARE YOUR STREET LEGEND CARD',2200);
-  if(file){const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download='chapri-run-story-card.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
-  return;
- }catch(e){}
- window.prompt('Copy your challenge link:',url.toString());
-}
-document.getElementById('shareRun')?.addEventListener('click',shareStreetLegend);
+(()=> {
+const $=id=>document.getElementById(id),canvas=$('arena'),ctx=canvas.getContext('2d');
+const W=1200,H=760,colors=['#c8ff45','#5de4e8','#ff8a5b','#c19aff','#ffdc65','#ff72a8','#77aaff','#9dffb0'];
+let socket=null,room=null,selfId=null,host=false,players=[],pickups=[],gameState='home',lastState=0,keys={},dash=false,worldTime=0,scale=1,offsetX=0,offsetY=0;
+const saved=localStorage.getItem('gullyServer')||'';
+$('serverUrl').value=saved;
+function resize(){const dpr=Math.min(devicePixelRatio||1,2);canvas.width=innerWidth*dpr;canvas.height=innerHeight*dpr;canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';ctx.setTransform(dpr,0,0,dpr,0,0);scale=Math.min(innerWidth/W,innerHeight/H);offsetX=(innerWidth-W*scale)/2;offsetY=(innerHeight-H*scale)/2}
+addEventListener('resize',resize);resize();
+function setStatus(t){$('homeStatus').textContent=t}
+function getServer(){let u=$('serverUrl').value.trim().replace(/\/$/,'');if(!u||u.includes('YOUR-BACKEND'))throw Error('Paste your deployed backend URL first.');localStorage.setItem('gullyServer',u);return u}
+function connect(){if(socket?.connected)return Promise.resolve();const url=getServer();return new Promise((resolve,reject)=>{socket=io(url,{transports:['websocket','polling'],timeout:10000,reconnection:true});let settled=false;socket.once('connect',()=>{settled=true;selfId=socket.id;resolve()});socket.once('connect_error',e=>{if(!settled){settled=true;reject(Error('Backend connection failed: '+e.message))}});socket.on('disconnect',()=>{if(gameState!=='home')setStatus('Connection lost. Reconnect to continue.');});socket.on('room:update',data=>{room=data;renderLobby(data)});socket.on('game:state',data=>{players=data.players||[];pickups=data.pickups||[];lastState=performance.now();if(data.timeLeft!=null)$('time').textContent=Math.ceil(data.timeLeft);$('playerCount').textContent=players.length+'/8';const me=players.find(p=>p.id===selfId);$('myScore').textContent=me?me.score:0;renderScores()});socket.on('game:countdown',d=>{$('lobbyStatus').textContent='Match starts in '+d.seconds+'…'});socket.on('game:started',()=>{gameState='playing';$('lobby').classList.add('hidden');$('hint').textContent='WASD / ARROWS TO MOVE · SPACE TO DASH · STEAL ORBS'});socket.on('game:over',d=>showResults(d));socket.on('room:error',d=>setStatus(d.message||'Room error'));socket.on('room:closed',()=>{setStatus('The room was closed by the host.');$('lobby').classList.add('hidden');$('home').classList.remove('hidden');gameState='home'});socket.on('player:host',()=>{host=true;renderLobby(room)});});}
+function emitAck(event,data){return new Promise((resolve,reject)=>{socket.emit(event,data,r=>{if(!r?.ok)reject(Error(r?.error||'Request failed'));else resolve(r)})})}
+$('createBtn').onclick=async()=>{try{setStatus('Connecting to multiplayer server…');await connect();const r=await emitAck('room:create',{name:$('nickname').value});roomCode(r.code)}catch(e){setStatus(e.message)}};
+$('joinBtn').onclick=async()=>{try{const code=$('joinCode').value.trim().toUpperCase();if(!code)throw Error('Enter the room code from your friend.');setStatus('Connecting to room…');await connect();const r=await emitAck('room:join',{code,name:$('nickname').value});roomCode(r.code)}catch(e){setStatus(e.message)}};
+function roomCode(code){gameState='lobby';room={code,players:[]};$('roomCode').textContent=code;$('home').classList.add('hidden');$('lobby').classList.remove('hidden');$('lobbyStatus').textContent='Connected. Waiting for friends…'}
+function renderLobby(data){if(!data)return;$('roomCode').textContent=data.code||'------';$('roster').innerHTML='';(data.players||[]).forEach(p=>{const row=document.createElement('div');row.className='playerrow';row.innerHTML='<span><i class="dot"></i></span><b></b>';row.firstChild.append(document.createTextNode(p.name+(p.host?' · HOST':'')));row.querySelector('b').textContent=p.ready?'CONNECTED':'JOINING';$('roster').append(row)});host=!!data.isHost;$('startBtn').disabled=!host||(data.players||[]).length<2||data.status!=='waiting';$('startBtn').textContent=(data.players||[]).length<2?'WAITING FOR 2+ PLAYERS':'START MATCH';$('lobbyStatus').textContent=(data.players||[]).length+'/8 players connected';}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText($('roomCode').textContent);$('copyBtn').textContent='COPIED ✓';setTimeout(()=>$('copyBtn').textContent='COPY ROOM CODE',1400)}catch(e){$('lobbyStatus').textContent='Room code: '+$('roomCode').textContent}};
+$('startBtn').onclick=async()=>{try{await emitAck('room:start',{});}catch(e){$('lobbyStatus').textContent=e.message}};
+$('leaveBtn').onclick=()=>{socket?.emit('room:leave');socket?.disconnect();socket=null;room=null;gameState='home';$('lobby').classList.add('hidden');$('home').classList.remove('hidden')};
+$('rematchBtn').onclick=async()=>{try{await emitAck('room:rematch',{});$('result').classList.add('hidden');$('lobby').classList.remove('hidden');gameState='lobby'}catch(e){$('resultText').textContent=e.message}};
+$('homeBtn').onclick=()=>{socket?.emit('room:leave');socket?.disconnect();socket=null;room=null;gameState='home';$('result').classList.add('hidden');$('home').classList.remove('hidden')};
+function renderScores(){const sorted=[...players].sort((a,b)=>b.score-a.score);$('scores').innerHTML='';sorted.slice(0,6).forEach((p,i)=>{const d=document.createElement('div');d.className='scoreline';const n=document.createElement('span');n.textContent=(i+1)+'. '+p.name;const s=document.createElement('b');s.textContent=p.score;$('scores').append(d);d.append(n,s)})}
+function showResults(data){gameState='finished';const sorted=data.players||players;const winner=sorted[0];$('resultText').textContent=winner?winner.name+' takes the society crown with '+winner.score+' points.': 'The match is over.';$('finalScores').innerHTML='';sorted.forEach((p,i)=>{const row=document.createElement('div');row.className='playerrow';const a=document.createElement('span');a.textContent=(i+1)+'. '+p.name;const b=document.createElement('b');b.textContent=p.score+' PTS';row.append(a,b);$('finalScores').append(row)});$('result').classList.remove('hidden')}
+function sendInput(){if(!socket?.connected||gameState!=='playing')return;let x=(keys.right||keys.d?1:0)-(keys.left||keys.a?1:0),y=(keys.down||keys.s?1:0)-(keys.up||keys.w?1:0);socket.emit('player:input',{x,y,dash})}
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();keys[k===' '? 'space':k]=true;if(k===' '){dash=true;sendInput()}});
+addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys[k===' '?'space':k]=false;if(k===' ')dash=false});
+document.querySelectorAll('.pad button').forEach(b=>{const k=b.dataset.k;const down=e=>{e.preventDefault();keys[k]=true;sendInput()},up=e=>{e.preventDefault();keys[k]=false;sendInput()};b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointerleave',up);b.addEventListener('pointercancel',up)});
+$('dashBtn').addEventListener('pointerdown',e=>{e.preventDefault();dash=true;sendInput()});['pointerup','pointerleave','pointercancel'].forEach(ev=>$('dashBtn').addEventListener(ev,()=>{dash=false;sendInput()}));
+setInterval(sendInput,50);
+function rounded(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.stroke()}}
+function draw(t){requestAnimationFrame(draw);worldTime=t/1000;ctx.clearRect(0,0,innerWidth,innerHeight);ctx.fillStyle='#080f18';ctx.fillRect(0,0,innerWidth,innerHeight);ctx.save();ctx.translate(offsetX,offsetY);ctx.scale(scale,scale);
+const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#152635');bg.addColorStop(1,'#0d1721');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+ctx.strokeStyle='#2a4050';ctx.lineWidth=1;for(let x=0;x<=W;x+=48){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(let y=0;y<=H;y+=48){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+ctx.strokeStyle='#5b7380';ctx.lineWidth=5;ctx.setLineDash([16,14]);ctx.strokeRect(18,18,W-36,H-36);ctx.setLineDash([]);
+for(const p of pickups){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(worldTime*1.7);ctx.shadowColor='#c8ff45';ctx.shadowBlur=22;ctx.fillStyle='#c8ff45';ctx.beginPath();ctx.moveTo(0,-12);ctx.lineTo(10,0);ctx.lineTo(0,12);ctx.lineTo(-10,0);ctx.closePath();ctx.fill();ctx.restore()}
+for(const p of players){const c=colors[p.colorIndex%colors.length],isMe=p.id===selfId;ctx.save();ctx.translate(p.x,p.y);ctx.shadowColor=c;ctx.shadowBlur=isMe?22:10;ctx.fillStyle=c;ctx.beginPath();ctx.arc(0,0,17,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#101820';ctx.beginPath();ctx.arc(0,0,7,0,Math.PI*2);ctx.fill();ctx.strokeStyle=isMe?'#fff':'#ffffff88';ctx.lineWidth=isMe?3:1.5;ctx.beginPath();ctx.arc(0,0,21,0,Math.PI*2);ctx.stroke();if(p.dashing){ctx.strokeStyle=c;ctx.lineWidth=4;ctx.globalAlpha=.45;ctx.beginPath();ctx.arc(0,0,29+Math.sin(worldTime*20)*3,0,Math.PI*2);ctx.stroke()}ctx.globalAlpha=1;ctx.fillStyle='#f3f7f8';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText(p.name,0,-29);ctx.restore()}
+if(gameState==='home'){ctx.fillStyle='#d9e7ef';ctx.font='900 16px system-ui';ctx.textAlign='center';ctx.fillText('THE ARENA IS WAITING FOR YOUR CREW',W/2,H-45)}
+ctx.restore()}
+requestAnimationFrame(draw);
 })();
-</script></body></html>
+</script>
+</body></html>
