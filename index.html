@@ -311,25 +311,48 @@ const challengeBanner=document.getElementById('challengeBanner');
 if(challengeTarget>0&&challengeBanner){challengeBanner.textContent='FRIEND CHALLENGE: score '+challengeTarget+' points. Can you beat it?';challengeBanner.classList.add('show');}
 async function shareStreetLegend(){
  const score=Math.floor(score2),rank=streetRank(score),url=new URL(location.href);url.search='';url.hash='';url.searchParams.set('challenge',String(score));
- const text='I scored '+score+' in CHAPRI RUN and earned the '+rank+' title. Think you can beat me?';
- const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1350;
- const ctx=canvas.getContext('2d');const grad=ctx.createLinearGradient(0,0,1080,1350);grad.addColorStop(0,'#17140b');grad.addColorStop(.55,'#080806');grad.addColorStop(1,'#34220a');ctx.fillStyle=grad;ctx.fillRect(0,0,1080,1350);
- ctx.strokeStyle='#ffd32f';ctx.lineWidth=5;ctx.strokeRect(34,34,1012,1282);
- ctx.fillStyle='#ffd32f';ctx.font='900 76px Impact,Arial Black,sans-serif';ctx.fillText('CHAPRI RUN',86,170);
- ctx.fillStyle='#ffffff';ctx.font='800 28px Arial,sans-serif';ctx.fillText('TRAFFIC POLICE • STREET PERFORMANCE REPORT',88,235);
- ctx.fillStyle='#ffd32f';ctx.font='900 205px Impact,Arial Black,sans-serif';ctx.fillText(String(score),78,610);
- ctx.fillStyle='#ffffff';ctx.font='900 54px Arial,sans-serif';ctx.fillText(rank,88,720);
- ctx.fillStyle='#d9d1bd';ctx.font='700 34px Arial,sans-serif';ctx.fillText('VIMAL PACKETS  '+cash2,88,825);
- ctx.fillStyle='#ffd32f';ctx.font='900 42px Arial,sans-serif';ctx.fillText('BEAT MY SCORE.',88,1040);
- ctx.fillStyle='#ffffff';ctx.font='28px Arial,sans-serif';ctx.fillText('Play now. Challenge accepted?',88,1100);
- ctx.fillStyle='#a99c7b';ctx.font='22px Arial,sans-serif';ctx.fillText(location.host||'CHAPRI RUN',88,1220);
+ const shareText='I scored '+score+' in CHAPRI RUN and earned the '+rank+' title. Think you can beat me?';
+ const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1920;
+ const ctx=canvas.getContext('2d');
+ const bg=ctx.createLinearGradient(0,0,1080,1920);bg.addColorStop(0,'#17160f');bg.addColorStop(.48,'#090a08');bg.addColorStop(1,'#211708');ctx.fillStyle=bg;ctx.fillRect(0,0,1080,1920);
+ // Street-light glow and a stylised road create a recognisable game-world backdrop.
+ const glow=ctx.createRadialGradient(790,650,20,790,650,620);glow.addColorStop(0,'#ffcf3d30');glow.addColorStop(1,'#ffcf3d00');ctx.fillStyle=glow;ctx.fillRect(0,0,1080,1400);
+ ctx.fillStyle='#0e100d';ctx.beginPath();ctx.moveTo(260,1030);ctx.lineTo(820,1030);ctx.lineTo(1080,1920);ctx.lineTo(0,1920);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='#ffd32f';ctx.lineWidth=8;ctx.globalAlpha=.78;ctx.beginPath();ctx.moveTo(500,1060);ctx.lineTo(430,1920);ctx.moveTo(580,1060);ctx.lineTo(650,1920);ctx.stroke();ctx.globalAlpha=1;
+ ctx.setLineDash([42,38]);ctx.lineWidth=5;ctx.strokeStyle='#ffffff40';ctx.beginPath();ctx.moveTo(540,1120);ctx.lineTo(540,1900);ctx.stroke();ctx.setLineDash([]);
+ // Framed editorial layout.
+ ctx.strokeStyle='#ffd32f';ctx.lineWidth=3;ctx.strokeRect(34,34,1012,1852);
+ ctx.strokeStyle='#ffffff20';ctx.lineWidth=1;ctx.strokeRect(54,54,972,1812);
+ ctx.fillStyle='#ffd32f';ctx.font='900 27px Arial, sans-serif';ctx.letterSpacing='7px';ctx.fillText('THE STREET DOES NOT FORGIVE.',82,132);ctx.letterSpacing='0px';
+ ctx.fillStyle='#fff';ctx.font='900 112px Impact,Arial Black,sans-serif';ctx.fillText('CHAPRI',78,275);ctx.fillStyle='#ffd32f';ctx.fillText('RUN.',78,385);
+ ctx.fillStyle='#aaa';ctx.font='700 25px Arial,sans-serif';ctx.fillText('TRAFFIC POLICE  /  PLAYER PERFORMANCE REPORT',84,445);
+ // Score panel.
+ ctx.fillStyle='#11130f';ctx.strokeStyle='#5b4a1e';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(74,520,932,500,24);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#a99a70';ctx.font='800 25px Arial,sans-serif';ctx.fillText('FINAL SCORE',112,600);
+ ctx.fillStyle='#ffd32f';let scoreFont=220;ctx.font='900 '+scoreFont+'px Impact,Arial Black,sans-serif';while(ctx.measureText(String(score)).width>820&&scoreFont>100){scoreFont-=8;ctx.font='900 '+scoreFont+'px Impact,Arial Black,sans-serif';}ctx.fillText(String(score),104,825);
+ ctx.fillStyle='#fff';ctx.font='700 23px Arial,sans-serif';ctx.fillText('POINTS',112,900);
+ // Rank chip.
+ ctx.fillStyle='#ffd32f';ctx.beginPath();ctx.roundRect(82,1080,916,112,18);ctx.fill();
+ ctx.fillStyle='#151208';ctx.font='900 54px Impact,Arial Black,sans-serif';ctx.fillText(rank,116,1152);
+ ctx.fillStyle='#f0e8d2';ctx.font='800 28px Arial,sans-serif';ctx.fillText('VIMAL PACKETS COLLECTED',90,1280);
+ ctx.fillStyle='#ffd32f';ctx.font='900 76px Impact,Arial Black,sans-serif';ctx.fillText(String(cash2).padStart(2,'0'),90,1370);
+ ctx.fillStyle='#ffffff';ctx.font='900 40px Arial,sans-serif';ctx.fillText('THINK YOU CAN BEAT THIS?',90,1530);
+ ctx.fillStyle='#ffd32f';ctx.font='900 58px Impact,Arial Black,sans-serif';ctx.fillText('PROVE IT.',90,1610);
+ ctx.fillStyle='#d1c8b3';ctx.font='24px Arial,sans-serif';ctx.fillText('OPEN THE CHALLENGE LINK  •  TAKE THE RUN',90,1680);
+ ctx.fillStyle='#9c9278';ctx.font='20px Arial,sans-serif';ctx.fillText((location.host||'CHAPRI RUN').toUpperCase(),90,1800);
+ ctx.fillStyle='#ffd32f';ctx.fillRect(90,1830,900,5);
  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
- const file=blob?new File([blob],'chapri-run-result.png',{type:'image/png'}):null;
+ const file=blob?new File([blob],'chapri-run-story-card.png',{type:'image/png'}):null;
  try{
-  if(file&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({title:'My CHAPRI RUN result',text,url:url.toString(),files:[file]});return;}
-  if(navigator.share){await navigator.share({title:'CHAPRI RUN challenge',text,url:url.toString()});return;}
+  if(file&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({title:'My CHAPRI RUN result',text:shareText,url:url.toString(),files:[file]});return;}
+  if(navigator.share){await navigator.share({title:'CHAPRI RUN challenge',text:shareText,url:url.toString()});return;}
  }catch(e){if(e&&e.name==='AbortError')return;}
- try{await navigator.clipboard.writeText(text+' '+url.toString());const b=document.getElementById('shareRun');b.textContent='CHALLENGE LINK COPIED ✓';setTimeout(()=>b.textContent='⚡ SHARE YOUR STREET LEGEND CARD',2200);if(file){const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download='chapri-run-result.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}return;}catch(e){}
+ try{
+  await navigator.clipboard.writeText(shareText+' '+url.toString());
+  const b=document.getElementById('shareRun');b.textContent='CHALLENGE LINK COPIED ✓';setTimeout(()=>b.textContent='⚡ SHARE YOUR STREET LEGEND CARD',2200);
+  if(file){const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download='chapri-run-story-card.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
+  return;
+ }catch(e){}
  window.prompt('Copy your challenge link:',url.toString());
 }
 document.getElementById('shareRun')?.addEventListener('click',shareStreetLegend);
