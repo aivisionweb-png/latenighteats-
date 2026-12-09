@@ -33,9 +33,8 @@ function publicRoom(room, socketId) {
     players: [...room.players.values()].map(p => ({ id: p.id, name: p.name, host: p.id === room.hostId, ready: true })) };
 }
 function updateRoom(room) {
-  io.to(room.code).emit("room:update", publicRoom(room, null));
   for (const p of room.players.values()) {
-    if (p.id === room.hostId) io.to(p.id).emit("player:host");
+    io.to(p.id).emit("room:update", publicRoom(room, p.id));
   }
 }
 function spawnPickup() {
