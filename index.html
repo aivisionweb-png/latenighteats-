@@ -38,7 +38,8 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background:rad
 <script>
 (()=> {
 const $=id=>document.getElementById(id),canvas=$('arena'),ctx=canvas.getContext('2d');
-const SERVER_URL="https://gully-gang-multiplayer.onrender.com";\nconst W=1200,H=760,colors=['#c8ff45','#5de4e8','#ff8a5b','#c19aff','#ffdc65','#ff72a8','#77aaff','#9dffb0'];
+const SERVER_URL="https://gully-gang-multiplayer.onrender.com";
+const W=1200,H=760,colors=['#c8ff45','#5de4e8','#ff8a5b','#c19aff','#ffdc65','#ff72a8','#77aaff','#9dffb0'];
 let socket=null,room=null,selfId=null,host=false,players=[],pickups=[],gameState='home',lastState=0,keys={},dash=false,worldTime=0,scale=1,offsetX=0,offsetY=0;
 function resize(){const dpr=Math.min(devicePixelRatio||1,2);canvas.width=innerWidth*dpr;canvas.height=innerHeight*dpr;canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';ctx.setTransform(dpr,0,0,dpr,0,0);scale=Math.min(innerWidth/W,innerHeight/H);offsetX=(innerWidth-W*scale)/2;offsetY=(innerHeight-H*scale)/2}
 addEventListener('resize',resize);resize();
