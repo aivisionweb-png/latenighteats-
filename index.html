@@ -354,7 +354,7 @@ function ssRenderScores(){
  Object.values(ss.scores).sort((a,b)=>b.score-a.score).forEach((p,i)=>{const row=document.createElement('div');row.className='ss-scoreline';const n=document.createElement('span');n.textContent=(i+1)+'. '+p.name;const s=document.createElement('b');s.textContent=p.score.toLocaleString();s.style.color='#d5ff6a';row.append(n,s);el.appendChild(row)});
 }
 function ssBroadcast(data){for(const conn of ss.connections.values()){if(conn.open)conn.send(data)}}
-function ssSendHost(data){if(ss.host){ssHandleHostData({peer:'host-local'},data);return}if(ss.hostConn&&ss.hostConn.open)ss.hostConn.send(data)}
+function ssSendHost(data){if(ss.host){if(data&&data.type==='score'&&ss.peer&&ss.players[ss.peer.id]){const id=ss.peer.id;ss.scores[id]={id,name:ss.players[id].name,score:Math.max(0,Math.min(999999,Number(data.score)||0)),cash:Math.max(0,Math.min(9999,Number(data.cash)||0))};ssRenderScores();ssBroadcast({type:'scores',scores:Object.values(ss.scores)});}return}if(ss.hostConn&&ss.hostConn.open)ss.hostConn.send(data)}
 function ssSetPlayer(id,name,host=false){ss.players[id]={id,name:String(name||'Player').slice(0,16),host,ready:true};ss.scores[id]=ss.scores[id]||{id,name:ss.players[id].name,score:0,cash:0};}
 function ssPublishRoster(){ssBroadcast({type:'roster',players:Object.values(ss.players)});ssRenderRoster();}
 function ssHandleHostData(conn,data){
@@ -388,7 +388,7 @@ function ssReset(){
 function ssOpenSetup(){ssSetup.classList.remove('hide');ssLobby.classList.add('hide');}
 function ssCreateRoom(){
  if(!window.Peer){ssStatus('Multiplayer connection library did not load. Refresh and try again.');return}
- ssReset();ss.host=true;ss.active=true;ss.name=(document.getElementById('ssName').value||'Player').trim().slice(0,16)||'Player';ss.code=Math.random().toString(36).slice(2,8).toUpperCase();
+ ssReset();ssSetup.classList.remove('hide');ss.host=true;ss.active=true;ss.name=(document.getElementById('ssName').value||'Player').trim().slice(0,16)||'Player';ss.code=Math.random().toString(36).slice(2,8).toUpperCase();
  ssStatus('Creating private room...');
  try{ss.peer=new Peer(ss.code,{debug:1});}catch(e){ssStatus('Could not start room: '+e.message);return}
  ss.peer.on('open',id=>{ss.code=id.toUpperCase();ssSetPlayer(id,ss.name,true);ssShowLobby();ssLobbyStatus('Room is live. Share the code with your friends.');});
@@ -399,7 +399,7 @@ function ssJoinRoom(){
  if(!window.Peer){ssStatus('Multiplayer connection library did not load. Refresh and try again.');return}
  const code=(document.getElementById('ssCodeInput').value||'').trim().toUpperCase();
  if(!/^[A-Z0-9]{6}$/.test(code)){ssStatus('Enter the 6-character room code first.');return}
- ssReset();ss.host=false;ss.active=true;ss.name=(document.getElementById('ssName').value||'Player').trim().slice(0,16)||'Player';ss.code=code;ssStatus('Connecting to room '+code+'...');
+ ssReset();ssSetup.classList.remove('hide');ss.host=false;ss.active=true;ss.name=(document.getElementById('ssName').value||'Player').trim().slice(0,16)||'Player';ss.code=code;ssStatus('Connecting to room '+code+'...');
  ss.peer=new Peer();ss.peer.on('open',()=>{const conn=ss.peer.connect(code,{reliable:true});ss.hostConn=conn;
   conn.on('open',()=>{conn.send({type:'hello',name:ss.name});ssShowLobby();ssLobbyStatus('Connected to host. Waiting for match...');});
   conn.on('data',ssHandleClientData);conn.on('close',()=>ssLobbyStatus('Connection lost. The host may have left.'));
